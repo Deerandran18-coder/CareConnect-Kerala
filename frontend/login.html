@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Login – CareConnect Kerala</title>
+  <meta name="description" content="Secure login to CareConnect Kerala digital health platform." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Outfit:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body class="auth-body">
+
+  <div class="auth-container">
+    <div class="auth-left">
+      <div class="auth-left-content">
+        <a href="index.html" class="nav-brand auth-brand">
+          <div class="brand-icon">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>
+          </div>
+          <span>CareConnect <strong>Kerala</strong></span>
+        </a>
+        <h1 class="auth-headline">Your Health Record, <br/><span class="gradient-text">Everywhere You Go.</span></h1>
+        <p class="auth-desc">Secure, portable digital health records for migrant workers across Kerala. SDG 3 – Good Health and Well-being.</p>
+        <div class="auth-features">
+          <div class="auth-feature-item"><span>🔐</span> Encrypted health records</div>
+          <div class="auth-feature-item"><span>🌐</span> Multilingual AI assistant</div>
+          <div class="auth-feature-item"><span>📍</span> Nearby healthcare discovery</div>
+          <div class="auth-feature-item"><span>🚨</span> Emergency QR card</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="auth-right">
+      <div class="auth-card">
+        <div class="auth-card-header">
+          <h2>Welcome Back</h2>
+          <p>Sign in to your CareConnect account</p>
+        </div>
+
+        <!-- DEMO QUICK LOGIN BUTTONS -->
+        <div class="demo-quick-login">
+          <div class="demo-label">⚡ Quick Demo Login</div>
+          <div class="demo-btns">
+            <button class="demo-quick-btn" onclick="fillLogin('worker@careconnect.demo','Worker@123')">👤 Worker</button>
+            <button class="demo-quick-btn" onclick="fillLogin('doctor@careconnect.demo','Doctor@123')">🏥 Doctor</button>
+            <button class="demo-quick-btn" onclick="fillLogin('admin@careconnect.demo','Admin@123')">⚙️ Admin</button>
+          </div>
+        </div>
+
+        <div class="divider"><span>or enter credentials</span></div>
+
+        <form id="loginForm" class="auth-form">
+          <div class="form-group">
+            <label for="email">Email Address</label>
+            <div class="input-with-icon">
+              <svg class="input-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+              <input type="email" id="email" placeholder="worker@careconnect.demo" required autocomplete="email" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="password">Password</label>
+            <div class="input-with-icon">
+              <svg class="input-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+              <input type="password" id="password" placeholder="••••••••" required autocomplete="current-password" />
+              <button type="button" class="toggle-password" onclick="togglePassword()">
+                <svg id="eyeIcon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <div id="loginError" class="alert alert-error" style="display:none;"></div>
+
+          <button type="submit" class="btn btn-primary btn-full" id="loginBtn">
+            <span class="btn-text">Sign In</span>
+            <div class="btn-spinner" style="display:none;"></div>
+          </button>
+        </form>
+
+        <div class="auth-demo-accounts">
+          <div class="demo-accounts-title">Demo Accounts</div>
+          <div class="demo-account-row">
+            <span>👤 Worker:</span><code>worker@careconnect.demo</code><code>Worker@123</code>
+          </div>
+          <div class="demo-account-row">
+            <span>🏥 Doctor:</span><code>doctor@careconnect.demo</code><code>Doctor@123</code>
+          </div>
+          <div class="demo-account-row">
+            <span>⚙️ Admin:</span><code>admin@careconnect.demo</code><code>Admin@123</code>
+          </div>
+        </div>
+
+        <div class="auth-back">
+          <a href="index.html">← Back to Home</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const API_BASE = 'http://localhost:3001/api';
+
+    // Check if already logged in
+    const existingToken = localStorage.getItem('cc_token');
+    const existingRole = localStorage.getItem('cc_role');
+    if (existingToken && existingRole) {
+      redirectByRole(existingRole);
+    }
+
+    // Check URL params for role pre-fill
+    const urlParams = new URLSearchParams(window.location.search);
+    const roleParam = urlParams.get('role');
+    if (roleParam === 'worker') fillLogin('worker@careconnect.demo', 'Worker@123');
+    else if (roleParam === 'doctor') fillLogin('doctor@careconnect.demo', 'Doctor@123');
+    else if (roleParam === 'admin') fillLogin('admin@careconnect.demo', 'Admin@123');
+
+    function fillLogin(email, password) {
+      document.getElementById('email').value = email;
+      document.getElementById('password').value = password;
+    }
+
+    function togglePassword() {
+      const pass = document.getElementById('password');
+      pass.type = pass.type === 'password' ? 'text' : 'password';
+    }
+
+    function redirectByRole(role) {
+      if (role === 'MIGRANT_WORKER') window.location.href = 'worker-dashboard.html';
+      else if (role === 'HEALTHCARE_PROVIDER') window.location.href = 'provider-dashboard.html';
+      else if (role === 'ADMIN') window.location.href = 'admin-dashboard.html';
+      else window.location.href = 'worker-dashboard.html';
+    }
+
+    document.getElementById('loginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const email = document.getElementById('email').value;
+      const password = document.getElementById('password').value;
+      const btn = document.getElementById('loginBtn');
+      const spinner = btn.querySelector('.btn-spinner');
+      const btnText = btn.querySelector('.btn-text');
+      const errorDiv = document.getElementById('loginError');
+
+      errorDiv.style.display = 'none';
+      btn.disabled = true;
+      spinner.style.display = 'block';
+      btnText.style.opacity = '0.6';
+
+      try {
+        const response = await fetch(`${API_BASE}/auth/login`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, password }),
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+          throw new Error(data.error || 'Login failed');
+        }
+
+        localStorage.setItem('cc_token', data.token);
+        localStorage.setItem('cc_role', data.user.role);
+        localStorage.setItem('cc_user', JSON.stringify(data.user));
+        localStorage.setItem('cc_profile', JSON.stringify(data.user.profile));
+
+        redirectByRole(data.user.role);
+      } catch (err) {
+        errorDiv.textContent = '❌ ' + (err.message || 'Login failed. Please check credentials.');
+        errorDiv.style.display = 'block';
+        btn.disabled = false;
+        spinner.style.display = 'none';
+        btnText.style.opacity = '1';
+      }
+    });
+  </script>
+</body>
+</html>
